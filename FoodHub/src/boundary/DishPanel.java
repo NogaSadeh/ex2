@@ -9,19 +9,44 @@ import java.awt.FlowLayout;
 import java.util.ArrayList;
 import javax.swing.*;
 
+/**
+ * Boundary: the "Dishes" tab, used by stall representatives.
+ * <p>
+ * The representative enters an employee ID and loads the stalls that this employee represents.
+ * The tab shows the dishes of the selected stall. The representative can create, save and
+ * delete dishes. A {@link DishEditor} shows the selected dish. Before the user moves away
+ * from a changed dish, the tab asks whether to discard the changes.
+ */
 class DishPanel extends JPanel {
+    /** The main window. */
     private final FoodHubApp app;
+    /** Control class for stalls and dishes. */
     private final DishControl control = DishControl.getInstance();
+    /** Input field for the representative employee ID. */
     private final JTextField employee = new JTextField(8);
+    /** Stalls of the loaded representative. */
     private final JComboBox<Stall> stalls = new JComboBox<>();
+    /** Dishes of the selected stall. */
     private final DefaultListModel<Dish> model = new DefaultListModel<>();
+    /** List of dishes of the selected stall. */
     private final JList<Dish> list = new JList<>(model);
+    /** Editor for the selected dish. */
     private final DishEditor editor;
+    /** ID of the loaded representative. */
     private int employeeId;
+    /** The selected stall. */
     private Stall currentStall;
+    /** The selected dish. */
     private Dish currentDish;
+    /** {@code true} while the code changes the selection, so that the listeners ignore these changes. */
     private boolean loading;
 
+    /**
+     * Creates the tab.
+     *
+     * @param app    the main window
+     * @param vision the vision service, or {@code null} if it is not available
+     */
     DishPanel(FoodHubApp app, IVisionService vision) {
         super(new BorderLayout(12, 12));
         this.app = app;
@@ -100,11 +125,17 @@ class DishPanel extends JPanel {
         }));
     }
 
+    /**
+     * Asks the user whether to discard unsaved dish changes.
+     *
+     * @return {@code true} if there are no unsaved changes or the user agrees to discard them
+     */
     boolean discardChanges() {
         return !editor.isDirty() || JOptionPane.showConfirmDialog(app, "Discard unsaved dish changes?", "Unsaved changes",
                 JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION;
     }
 
+    /** Loads the dishes of the selected stall and the ingredient catalog, and selects the first dish. */
     private void refresh() {
         loading = true;
         model.clear(); currentDish = null; editor.display(null);
@@ -125,5 +156,11 @@ class DishPanel extends JPanel {
         });
     }
 
+    /**
+     * Result of the background load in {@link #refresh()}.
+     *
+     * @param dishes      the dishes of the stall
+     * @param ingredients all ingredients in the catalog
+     */
     private record StallData(ArrayList<Dish> dishes, ArrayList<Entity.Ingredient> ingredients) {}
 }

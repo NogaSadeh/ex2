@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example Ministry of Health allergen catalog for FoodHub. Import it from the "Allergen catalog" tab. -->
+<allergenCatalog id="1" lastUpdated="2026-12-01">
+    <allergen code="CELERY" name="Celery" description="Celery and celery-based products.">
+        <ingredient id="113" name="Celery"/>
+        <ingredient id="174" name="Celery Salt"/>
+        <ingredient id="175" name="Celeriac"/>
+    </allergen>
+    <allergen code="CRUSTACEANS" name="Crustaceans" description="Shrimp, crab and other crustaceans.">
+        <ingredient id="14" name="Shrimp"/>
+        <ingredient id="118" name="Crab"/>
+        <ingredient id="140" name="Prawn"/>
+        <ingredient id="141" name="Lobster"/>
+        <ingredient id="142" name="Crayfish"/>
+    </allergen>
+    <allergen code="EGGS" name="Eggs" description="Eggs and egg-containing ingredients.">
+        <ingredient id="15" name="Egg"/>
+        <ingredient id="67" name="Mayonnaise"/>
+        <ingredient id="102" name="Brioche Bun"/>
+        <ingredient id="104" name="Dumpling Wrappers"/>
+        <ingredient id="143" name="Egg Yolk"/>
+        <ingredient id="144" name="Egg White"/>
+        <ingredient id="145" name="Egg Noodles"/>
+        <ingredient id="146" name="Egg Powder"/>
+    </allergen>
+    <allergen code="FISH" name="Fish" description="Fish and fish-derived ingredients.">
+        <ingredient id="12" name="Salmon"/>
+        <ingredient id="13" name="Tuna"/>
+        <ingredient id="73" name="Fish Sauce"/>
+        <ingredient id="119" name="Anchovy"/>
+        <ingredient id="147" name="Cod"/>
+        <ingredient id="148" name="Sardines"/>
+        <ingredient id="149" name="Mackerel"/>
+        <ingredient id="150" name="Fish Roe"/>
+    </allergen>
+    <allergen code="GLUTEN" name="Cereals containing gluten" description="Wheat, rye, barley and related gluten-containing grains.">
+        <ingredient id="1" name="Wheat Flour"/>
+        <ingredient id="2" name="Whole Wheat Bread"/>
+        <ingredient id="3" name="Pasta Wheat"/>
+        <ingredient id="4" name="Semolina"/>
+        <ingredient id="5" name="Bulgur"/>
+        <ingredient id="6" name="Barley"/>
+        <ingredient id="7" name="Rye Bread"/>
+        <ingredient id="62" name="Soy Sauce"/>
+        <ingredient id="101" name="Pita Bread"/>
+        <ingredient id="102" name="Brioche Bun"/>
+        <ingredient id="103" name="Breadcrumbs"/>
+        <ingredient id="104" name="Dumpling Wrappers"/>
+        <ingredient id="130" name="Couscous"/>
+        <ingredient id="131" name="Farro"/>
+        <ingredient id="132" name="Spelt Flour"/>
+        <ingredient id="133" name="Wheat Noodles"/>
+        <ingredient id="134" name="Seitan"/>
+        <ingredient id="135" name="Wheat Bran"/>
+        <ingredient id="136" name="Wheat Germ"/>
+        <ingredient id="137" name="Malt Extract"/>
+        <ingredient id="138" name="Barley Malt"/>
+        <ingredient id="139" name="Durum Flour"/>
+        <ingredient id="190" name="Sourdough Bread"/>
+    </allergen>
+    <allergen code="LUPIN" name="Lupin" description="Lupin and lupin-derived products.">
+        <ingredient id="114" name="Lupin Flour"/>
+        <ingredient id="184" name="Lupin Beans"/>
+        <ingredient id="185" name="Lupin Protein"/>
+    </allergen>
+    <allergen code="MILK" name="Milk" description="Milk and dairy-derived ingredients.">
+        <ingredient id="21" name="Mozzarella"/>
+        <ingredient id="22" name="Feta"/>
+        <ingredient id="23" name="Cheddar"/>
+        <ingredient id="24" name="Butter"/>
+        <ingredient id="25" name="Cream"/>
+        <ingredient id="26" name="Yogurt"/>
+        <ingredient id="27" name="Parmesan"/>
+        <ingredient id="28" name="Milk"/>
+        <ingredient id="64" name="Pesto"/>
+        <ingredient id="86" name="Chocolate"/>
+        <ingredient id="102" name="Brioche Bun"/>
+        <ingredient id="120" name="Kefir"/>
+        <ingredient id="160" name="Cream Cheese"/>
+        <ingredient id="161" name="Whey Powder"/>
+        <ingredient id="162" name="Labneh"/>
+        <ingredient id="163" name="Ricotta"/>
+        <ingredient id="164" name="Ghee"/>
+        <ingredient id="165" name="Milk Powder"/>
+        <ingredient id="166" name="Buttermilk"/>
+        <ingredient id="189" name="Halloumi"/>
+    </allergen>
+    <allergen code="MOLLUSCS" name="Molluscs" description="Clams, squid and other molluscs.">
+        <ingredient id="116" name="Clams"/>
+        <ingredient id="117" name="Squid"/>
+        <ingredient id="186" name="Mussels"/>
+        <ingredient id="187" name="Oysters"/>
+        <ingredient id="188" name="Scallops"/>
+    </allergen>
+    <allergen code="MUSTARD" name="Mustard" description="Mustard seeds and mustard-containing products.">
+        <ingredient id="69" name="Mustard"/>
+        <ingredient id="176" name="Mustard Powder"/>
+        <ingredient id="177" name="Mustard Seed"/>
+    </allergen>
+    <allergen code="PEANUTS" name="Peanuts" description="Peanuts and peanut-based products.">
+        <ingredient id="74" name="Peanut Sauce"/>
+        <ingredient id="80" name="Peanuts"/>
+        <ingredient id="151" name="Peanut Butter"/>
+        <ingredient id="152" name="Groundnut Flour"/>
+        <ingredient id="153" name="Peanut Oil Unrefined"/>
+    </allergen>
+    <allergen code="SESAME" name="Sesame" description="Sesame seeds and tahini.">
+        <ingredient id="61" name="Sesame Oil"/>
+        <ingredient id="63" name="Tahini"/>
+        <ingredient id="79" name="Sesame Seeds"/>
+        <ingredient id="107" name="Hummus"/>
+        <ingredient id="178" name="Sesame Paste"/>
+        <ingredient id="179" name="Sesame Flour"/>
+        <ingredient id="180" name="Sesame Crackers"/>
+    </allergen>
+    <allergen code="SOY" name="Soybeans" description="Soybeans and soy-based ingredients.">
+        <ingredient id="16" name="Tofu"/>
+        <ingredient id="62" name="Soy Sauce"/>
+        <ingredient id="74" name="Peanut Sauce"/>
+        <ingredient id="112" name="Miso Paste"/>
+        <ingredient id="154" name="Soy Milk"/>
+        <ingredient id="155" name="Edamame"/>
+        <ingredient id="156" name="Tempeh"/>
+        <ingredient id="157" name="Soy Flour"/>
+        <ingredient id="158" name="Soy Protein"/>
+        <ingredient id="159" name="Soy Yogurt"/>
+    </allergen>
+    <allergen code="SULPHITES" name="Sulphur dioxide and sulphites" description="Sulphite-containing ingredients in relevant concentrations.">
+        <ingredient id="115" name="Sulphited Dried Apricot"/>
+        <ingredient id="181" name="Sulphited Raisins"/>
+        <ingredient id="182" name="Sulphited Prunes"/>
+        <ingredient id="183" name="Sulphited Dried Figs"/>
+    </allergen>
+    <allergen code="TREENUTS" name="Tree nuts" description="Tree nuts such as almonds, walnuts and cashews.">
+        <ingredient id="64" name="Pesto"/>
+        <ingredient id="75" name="Almond Butter"/>
+        <ingredient id="81" name="Almonds"/>
+        <ingredient id="82" name="Walnuts"/>
+        <ingredient id="83" name="Cashews"/>
+        <ingredient id="84" name="Pistachios"/>
+        <ingredient id="85" name="Pine Nuts"/>
+        <ingredient id="167" name="Hazelnuts"/>
+        <ingredient id="168" name="Pecans"/>
+        <ingredient id="169" name="Macadamia Nuts"/>
+        <ingredient id="170" name="Brazil Nuts"/>
+        <ingredient id="171" name="Hazelnut Spread"/>
+        <ingredient id="172" name="Cashew Cream"/>
+        <ingredient id="173" name="Pistachio Paste"/>
+    </allergen>
+</allergenCatalog>

@@ -10,14 +10,29 @@ import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 
+/**
+ * Boundary: the "Allergen catalog" tab.
+ * <p>
+ * It shows all allergens and their triggering ingredients. The user can import the
+ * Ministry of Health catalog from an XML file. Before the import, the tab validates
+ * the file and asks the user to confirm.
+ */
 class AllergenPanel extends JPanel {
+    /** The main window. */
     private final FoodHubApp app;
+    /** Control class for the allergen catalog. */
     private final AllergenControl control = AllergenControl.getInstance();
+    /** Read-only table model: code, name, description, catalog ID, triggering ingredients. */
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{"Code", "Allergen", "Description", "Catalog", "Triggering ingredients"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) { return false; }
     };
 
+    /**
+     * Creates the tab with its table and its Refresh and Import buttons.
+     *
+     * @param app the main window
+     */
     AllergenPanel(FoodHubApp app) {
         super(new BorderLayout(12, 12));
         this.app = app;
@@ -53,6 +68,7 @@ class AllergenPanel extends JPanel {
         });
     }
 
+    /** Loads the allergens from the database and shows them in the table. */
     private void refresh() {
         app.runTask("Loading allergen catalog...", control::getAllergens, allergens -> {
             model.setRowCount(0);

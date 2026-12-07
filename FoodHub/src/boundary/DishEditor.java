@@ -18,22 +18,50 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+/**
+ * Boundary: the editor for one dish, inside the Dishes tab.
+ * <p>
+ * It shows the dish details, the image preview and the ingredient list. The flow is:
+ * the vision service detects the ingredients from the image (status GENERATED); the
+ * representative then confirms the list (CONFIRMED) or changes it (EDITED). The editor
+ * also shows the allergen declarations for the selected ingredients.
+ */
 class DishEditor extends JPanel {
+    /** The main window. */
     private final FoodHubApp app;
+    /** Dish name field. */
     private final JTextField name = new JTextField();
+    /** Food type field. */
     private final JTextField type = new JTextField();
+    /** Image path field. */
     private final JTextField image = new JTextField();
+    /** Price field. */
     private final JTextField price = new JTextField();
+    /** Image preview. */
     private final JLabel preview = new JLabel("Select a dish.", SwingConstants.CENTER);
+    /** Shows the review status of the ingredient list: GENERATED, CONFIRMED or EDITED. */
     private final JLabel review = new JLabel("No dish selected");
+    /** Check box with which the representative confirms the ingredient list. */
     private final JCheckBox confirmed = new JCheckBox("I confirm this ingredient list");
+    /** All ingredients in the catalog. */
     private final DefaultListModel<Ingredient> ingredients = new DefaultListModel<>();
+    /** List of all ingredients; the selected items are the ingredients of the dish. */
     private final JList<Ingredient> selected = new JList<>(ingredients);
+    /** Shows the allergen declarations. */
     private final JTextArea warnings = new JTextArea(5, 30);
+    /** The dish in the editor, or {@code null} if no dish is selected. */
     private Dish current;
+    /** Field values when the dish was loaded. Used to find unsaved changes. */
     private String initialState = "";
+    /** {@code true} while the code changes the fields, so that the listeners ignore these changes. */
     private boolean loading;
 
+    /**
+     * Creates the editor.
+     *
+     * @param app    the main window
+     * @param vision the vision service, or {@code null}; if {@code null}, the Detect button is disabled
+     */
     DishEditor(FoodHubApp app, IVisionService vision) {
         super(new BorderLayout(8, 12));
         this.app = app;
@@ -133,6 +161,11 @@ class DishEditor extends JPanel {
         display(null);
     }
 
+    /**
+     * Sets the ingredients that the user can select.
+     *
+     * @param available all ingredients in the catalog
+     */
     void setAvailableIngredients(ArrayList<Ingredient> available) {
         loading = true;
         ingredients.clear();
@@ -140,6 +173,11 @@ class DishEditor extends JPanel {
         loading = false;
     }
 
+    /**
+     * Shows a dish in the editor. The fields are disabled if {@code dish} is {@code null}.
+     *
+     * @param dish the dish to show, or {@code null} to clear the editor
+     */
     void display(Dish dish) {
         loading = true;
         current = dish;
@@ -157,11 +195,17 @@ class DishEditor extends JPanel {
         initialState = state();
     }
 
+    /**
+     * Selects the given ingredients in the ingredient list.
+     *
+     * @param values the ingredients to select
+     */
     private void selectIngredients(ArrayList<Ingredient> values) {
         selected.clearSelection();
         for (int i = 0; i < ingredients.size(); i++) if (values.contains(ingredients.get(i))) selected.addSelectionInterval(i, i);
     }
 
+    /** Shows a scaled preview of the image in the image path field, if the file exists. */
     private void showImage() {
         preview.setIcon(null);
         try {
@@ -179,6 +223,12 @@ class DishEditor extends JPanel {
         preview.setText(current == null ? "Select a dish." : "Image unavailable");
     }
 
+    /**
+     * Creates a dish from the values in the editor.
+     *
+     * @return a new dish object with the edited values
+     * @throws IllegalArgumentException if no dish is selected or the price is not a number
+     */
     Dish value() {
         if (current == null) throw new IllegalArgumentException("Select or create a dish first.");
         Dish dish = new Dish(current.getDishId(), current.getStallNumber(), name.getText(), type.getText(), image.getText(), Double.parseDouble(price.getText().trim()));
@@ -187,8 +237,10 @@ class DishEditor extends JPanel {
         return dish;
     }
 
+    /** {@return {@code true} if the user changed the dish since it was loaded} */
     boolean isDirty() { return current != null && !initialState.equals(state()); }
 
+    /** {@return all field values joined in one text, to compare with {@link #initialState}} */
     private String state() {
         return name.getText() + '\u0000' + type.getText() + '\u0000' + price.getText() + '\u0000' + image.getText()
                 + '\u0000' + selected.getSelectedValuesList().stream().map(Ingredient::getIngredientId).toList() + '\u0000' + review.getText();

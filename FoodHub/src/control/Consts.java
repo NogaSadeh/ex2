@@ -4,13 +4,34 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.net.URISyntaxException;
 
+/**
+ * Constants for the database connection.
+ * <p>
+ * The application uses the Microsoft Access file {@value #DB_NAME} through the UCanAccess JDBC driver.
+ */
 public final class Consts {
+    /** Utility class: no instances. */
     private Consts() {}
 
+    /** File name of the Microsoft Access database. */
     private static final String DB_NAME = "FoodHub.accdb";
+    /** Absolute path of the database file. See {@link #getDBPath()} for the search order. */
     public static final String DB_FILE_PATH = getDBPath();
+    /** JDBC connection string for UCanAccess. */
     public static final String CONN_STR = "jdbc:ucanaccess://" + DB_FILE_PATH + ";COLUMNORDER=DISPLAY";
 
+    /**
+     * Finds the database file. The search order is:
+     * <ol>
+     *   <li>the system property {@code foodhub.db.path}, if it is set;</li>
+     *   <li>when the application runs from a JAR or EXE file: {@value #DB_NAME} in the same folder as that file;</li>
+     *   <li>when the application runs from compiled classes (for example in Eclipse):
+     *       {@code src/FoodHub.accdb} next to the classes folder, in the working folder, or in {@code FoodHub/src}.</li>
+     * </ol>
+     *
+     * @return the absolute path of the database file
+     * @throws IllegalStateException if the location of the application cannot be read
+     */
     private static String getDBPath() {
         String configured = System.getProperty("foodhub.db.path");
         if (configured != null && !configured.isBlank()) {

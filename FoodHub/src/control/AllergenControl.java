@@ -21,11 +21,33 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
+/**
+ * Control class (singleton) for the allergen catalog.
+ * <p>
+ * It reads the allergens from the database, and it imports the official Ministry of Health
+ * allergen catalog from an XML file. The expected XML format is:
+ * <pre>{@code
+ * <allergenCatalog id="1" lastUpdated="2026-12-01">
+ *     <allergen code="GLUTEN" name="Cereals containing gluten" description="...">
+ *         <ingredient id="1" name="Wheat Flour"/>
+ *     </allergen>
+ * </allergenCatalog>
+ * }</pre>
+ */
 public class AllergenControl {
+    /** The single instance of this class. */
     private static final AllergenControl instance = new AllergenControl();
+    /** Singleton: use {@link #getInstance()}. */
     private AllergenControl() {}
+    /** {@return the single instance of this class} */
     public static AllergenControl getInstance() { return instance; }
 
+    /**
+     * Gets all allergens with their triggering ingredients.
+     *
+     * @return all allergens, ordered by allergen name
+     * @throws IllegalStateException if the database cannot be read
+     */
     public ArrayList<Allergen> getAllergens() {
         String sql = "SELECT a.AllergenCode, a.AllergenName, a.Description, a.CatalogID, i.IngredientID, i.IngredientName " +
                 "FROM (Allergen a LEFT JOIN IngredientAllergen ia ON a.AllergenCode=ia.AllergenCode) " +
@@ -37,6 +59,18 @@ public class AllergenControl {
         }
     }
 
+    /**
+     * Reads and validates an XML allergen catalog. This method does not change the database.
+     * <p>
+     * The parser does not accept DTDs or external entities. The maximum file size is 5 MB.
+     * The system property {@code foodhub.catalog.maxBytes} can change this limit.
+     * The method checks for duplicate allergen codes, duplicate ingredients in one allergen,
+     * different names for the same ingredient ID, and unknown elements.
+     *
+     * @param path path of the XML file
+     * @return the catalog that the file contains
+     * @throws IllegalArgumentException if the file cannot be read or is not a valid catalog
+     */
     public AllergenCatalog parseCatalog(Path path) {
         try {
             int maxBytes = Integer.getInteger("foodhub.catalog.maxBytes", 5 * 1024 * 1024);
@@ -94,10 +128,26 @@ public class AllergenControl {
         }
     }
 
+    /**
+     * Reads a positive integer attribute.
+     *
+     * @param element the XML element
+     * @param name    the attribute name
+     * @return the attribute value
+     * @throws IllegalArgumentException if the value is not a positive integer
+     */
     private int positiveAttribute(Element element, String name) {
         return Validation.positive(Integer.parseInt(element.getAttribute(name)), name);
     }
 
+    /**
+     * Gets the child elements of an element. All child elements must have the expected tag.
+     *
+     * @param parent      the parent element
+     * @param expectedTag the tag that each child element must have
+     * @return the child elements
+     * @throws IllegalArgumentException if a child has a different tag or the parent contains text
+     */
     private ArrayList<Element> children(Element parent, String expectedTag) {
         ArrayList<Element> elements = new ArrayList<>();
         for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {
@@ -112,6 +162,21 @@ public class AllergenControl {
         return elements;
     }
 
+    /**
+     * Imports an XML allergen catalog into the database in one transaction.
+     * <ul>
+     *   <li>Adds or updates the catalog record with the new date.</li>
+     *   <li>Adds or updates each allergen, and replaces its ingredient links.</li>
+     *   <li>Adds ingredients that are new, and updates the names of existing ingredients.</li>
+     *   <li>Removes the allergens of this catalog that the file does not contain.</li>
+     * </ul>
+     * An older catalog version cannot replace a newer one.
+     *
+     * @param path path of the XML file
+     * @return the number of allergens imported
+     * @throws IllegalArgumentException if the file is not valid or is older than the installed catalog
+     * @throws IllegalStateException    if a database error occurs
+     */
     public int importCatalog(Path path) {
         AllergenCatalog catalog = parseCatalog(path);
         return Database.transaction(conn -> {
@@ -152,6 +217,15 @@ public class AllergenControl {
         });
     }
 
+    /**
+     * Adds or updates one allergen, and replaces its triggering ingredients.
+     *
+     * @param conn     connection of the current transaction
+     * @param allergen the allergen from the catalog
+     * @param updated  date of the imported catalog
+     * @throws IllegalArgumentException if a newer catalog already contains this allergen
+     * @throws SQLException             if a database error occurs
+     */
     private void saveAllergen(Connection conn, Allergen allergen, Timestamp updated) throws SQLException {
         try (PreparedStatement stmt = conn.prepareStatement("SELECT c.LastUpdated FROM Allergen a INNER JOIN AllergenCatalog c ON a.CatalogID=c.CatalogID WHERE a.AllergenCode=?")) {
             stmt.setString(1, allergen.getAllergenCode());
@@ -183,11 +257,25 @@ public class AllergenControl {
         }
     }
 
+    /**
+     * Sets the parameters of the allergen insert or update statement.
+     *
+     * @param stmt     the statement (name, description, catalog ID, code)
+     * @param allergen the allergen
+     * @throws SQLException if a parameter cannot be set
+     */
     private void bindAllergen(PreparedStatement stmt, Allergen allergen) throws SQLException {
         stmt.setString(1, allergen.getName()); stmt.setString(2, allergen.getDescription());
         stmt.setInt(3, allergen.getCatalogId()); stmt.setString(4, allergen.getAllergenCode());
     }
 
+    /**
+     * Removes all ingredient links of an allergen.
+     *
+     * @param conn connection of the current transaction
+     * @param code the allergen code
+     * @throws SQLException if a database error occurs
+     */
     private void deleteLinks(Connection conn, String code) throws SQLException {
         try (PreparedStatement stmt = conn.prepareStatement("DELETE FROM IngredientAllergen WHERE AllergenCode=?")) {
             stmt.setString(1, code); stmt.executeUpdate();
