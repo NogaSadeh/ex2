@@ -1,0 +1,117 @@
+@startuml class-diagram-boundary
+!pragma layout smetana
+title FoodHub Market - Order and payment management\nClass diagram 3 of 4: Boundary layer
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "boundary (Boundary layer)" {
+  class FoodHubApp {
+    ~ {static} REFRESH_SECONDS : int = 30
+    ~ {static} TIME : DateTimeFormatter
+    - status : JLabel
+    - tabs : JTabbedPane
+    - worker : ExecutorService
+    + FoodHubApp(visionService : IVisionService)
+    + {static} main(args : String[]) : void
+    ~ runTask(message : String, work : Callable<T>, finished : Consumer<T>) : void
+    ~ runQuietly(task : Callable<T>, finished : Consumer<T>) : void
+    ~ perform(action : Runnable) : void
+    ~ showError(error : Throwable) : void
+    ~ setStatus(text : String) : void
+    - checkTimeLimits() : void
+    - refreshOpenTab() : void
+  }
+
+  interface "FoodHubApp.LiveView" as LiveView {
+    + refreshQuietly() : void
+  }
+
+  class OrderPanel {
+    - phone : JTextField
+    - orderList : JList<Order>
+    - itemTable : JTable
+    - hint : JLabel
+    - customer : Customer
+    - current : Order
+    - signIn() : void
+    - register(number : String) : void
+    - createGroupOrder() : void
+    - join(code : String) : void
+    - changeQuantity() : void
+    - pay() : void
+    - loadOrders(selectId : int) : void
+    - show(order : Order) : void
+    - updateButtons() : void
+    - nextStep(paid : boolean) : String
+    + refreshQuietly() : void
+  }
+
+  class AddDishDialog {
+    - stalls : JComboBox<Stall>
+    - dishList : JList<Dish>
+    - details : JTextArea
+    - allergens : JTextArea
+    - quantity : JSpinner
+    ~ AddDishDialog(app : FoodHubApp, orderId : int, customerId : int)
+    ~ isChanged() : boolean
+    - loadDishes() : void
+    - showDish(dish : Dish) : void
+  }
+
+  class KitchenPanel {
+    - employee : JTextField
+    - stalls : JComboBox<Stall>
+    - table : JTable
+    - employeeId : int
+    - stall : Stall
+    - loadStalls() : void
+    - reload() : void
+    - show(current : Stall, orders : List<Order>) : void
+    - updateButtons() : void
+    + refreshQuietly() : void
+  }
+
+  class ServingPanel {
+    - employee : JTextField
+    - orderTable : JTable
+    - serve : JButton
+    - show(orders : List<Order>) : void
+    - showItems() : void
+    + refreshQuietly() : void
+  }
+
+  class ReportPanel {
+    - employee : JTextField
+    - model : DefaultTableModel
+    - save(name : String, description : String, extension : String, export : BiFunction, open : boolean) : void
+  }
+
+  class DishPanel <<ex2>>
+  class IngredientPanel <<ex2>>
+  class AllergenPanel <<ex2>>
+}
+
+FoodHubApp *-- "1" OrderPanel
+FoodHubApp *-- "1" KitchenPanel
+FoodHubApp *-- "1" ServingPanel
+FoodHubApp *-- "1" ReportPanel
+FoodHubApp *-- "1" DishPanel
+FoodHubApp *-- "1" IngredientPanel
+FoodHubApp *-- "1" AllergenPanel
+OrderPanel .up.|> LiveView
+KitchenPanel .up.|> LiveView
+ServingPanel .up.|> LiveView
+OrderPanel ..> AddDishDialog : opens
+OrderPanel --> FoodHubApp : app
+KitchenPanel --> FoodHubApp : app
+ServingPanel --> FoodHubApp : app
+ReportPanel --> FoodHubApp : app
+AddDishDialog --> FoodHubApp : app
+
+note bottom of FoodHubApp
+  All database work runs on one background thread (worker).
+  Every 30 seconds, checkTimeLimits() calls
+  KitchenControl.enforceTimeLimits(now) and refreshes the open LiveView tab.
+end note
+@enduml

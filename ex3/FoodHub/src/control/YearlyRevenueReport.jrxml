@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Yearly Revenue Report of the FoodHub Market. ReportControl fills it with YearlyStallRevenue beans. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="YearlyRevenueReport" pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail" isTitleNewPage="true">
+    <property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+    <style name="Base" isDefault="true" fontName="SansSerif" fontSize="10"/>
+    <style name="Header" fontSize="10" isBold="true" forecolor="#FFFFFF" backcolor="#1F4E79" mode="Opaque"/>
+    <style name="Row" mode="Opaque" backcolor="#FFFFFF">
+        <conditionalStyle>
+            <conditionExpression><![CDATA[$V{YearGroup_COUNT} % 2 == 0]]></conditionExpression>
+            <style mode="Opaque" backcolor="#EEF3F8"/>
+        </conditionalStyle>
+    </style>
+    <subDataset name="ChartData">
+        <field name="year" class="java.lang.Integer"/>
+        <field name="stallNumber" class="java.lang.Integer"/>
+        <field name="stallName" class="java.lang.String"/>
+        <field name="revenue" class="java.lang.Double"/>
+    </subDataset>
+    <parameter name="MARKET_NAME" class="java.lang.String"/>
+    <parameter name="GENERATED_AT" class="java.lang.String"/>
+    <parameter name="TREND_STALLS" class="java.lang.Integer"/>
+    <parameter name="TREND_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <parameter name="MARKET_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <field name="year" class="java.lang.Integer"/>
+    <field name="stallNumber" class="java.lang.Integer"/>
+    <field name="stallName" class="java.lang.String"/>
+    <field name="revenue" class="java.lang.Double"/>
+    <field name="marketRevenue" class="java.lang.Double"/>
+    <field name="percentOfMarket" class="java.lang.Double"/>
+    <group name="YearGroup" isStartNewPage="true">
+        <groupExpression><![CDATA[$F{year}]]></groupExpression>
+        <groupHeader>
+            <band height="58">
+                <textField>
+                    <reportElement x="0" y="4" width="555" height="24"/>
+                    <textElement><font size="15" isBold="true"/></textElement>
+                    <textFieldExpression><![CDATA["Year " + $F{year}]]></textFieldExpression>
+                </textField>
+                <textField pattern="#,##0.00">
+                    <reportElement x="0" y="27" width="555" height="14"/>
+                    <textFieldExpression><![CDATA["Market revenue: " + new java.text.DecimalFormat("#,##0.00").format($F{marketRevenue})]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement style="Header" x="0" y="42" width="60" height="16"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                    <text><![CDATA[Stall no.]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement style="Header" x="60" y="42" width="255" height="16"/>
+                    <textElement verticalAlignment="Middle"><paragraph leftIndent="4"/></textElement>
+                    <text><![CDATA[Stall name]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement style="Header" x="315" y="42" width="120" height="16"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle"><paragraph rightIndent="4"/></textElement>
+                    <text><![CDATA[Revenue]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement style="Header" x="435" y="42" width="120" height="16"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle"><paragraph rightIndent="4"/></textElement>
+                    <text><![CDATA[% of market revenue]]></text>
+                </staticText>
+            </band>
+        </groupHeader>
+        <groupFooter>
+            <band height="22">
+                <line>
+                    <reportElement x="0" y="1" width="555" height="1"/>
+                </line>
+                <textField>
+                    <reportElement x="0" y="3" width="315" height="16"/>
+                    <textElement><font isBold="true"/><paragraph leftIndent="4"/></textElement>
+                    <textFieldExpression><![CDATA["Total for " + $F{year} + " (" + $V{YearGroup_COUNT} + " stalls)"]]></textFieldExpression>
+                </textField>
+                <textField pattern="#,##0.00">
+                    <reportElement x="315" y="3" width="120" height="16"/>
+                    <textElement textAlignment="Right"><font isBold="true"/><paragraph rightIndent="4"/></textElement>
+                    <textFieldExpression><![CDATA[$F{marketRevenue}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="435" y="3" width="120" height="16"/>
+                    <textElement textAlignment="Right"><font isBold="true"/><paragraph rightIndent="4"/></textElement>
+                    <text><![CDATA[100.00%]]></text>
+                </staticText>
+            </band>
+        </groupFooter>
+    </group>
+    <title>
+        <band height="760">
+            <textField>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement><font size="20" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{MARKET_NAME} + " - Yearly Revenue Report"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="32" width="555" height="14"/>
+                <textElement><font size="9" isItalic="true"/></textElement>
+                <textFieldExpression><![CDATA["Generated " + $P{GENERATED_AT} + ". Revenue = confirmed payments allocated to the stall minus refunds of canceled dishes."]]></textFieldExpression>
+            </textField>
+            <barChart>
+                <chart isShowLegend="false">
+                    <reportElement x="0" y="56" width="555" height="250"/>
+                    <chartTitle><titleExpression><![CDATA["Market revenue by year"]]></titleExpression></chartTitle>
+                </chart>
+                <categoryDataset>
+                    <dataset>
+                        <datasetRun subDataset="ChartData">
+                            <dataSourceExpression><![CDATA[$P{MARKET_DATA}]]></dataSourceExpression>
+                        </datasetRun>
+                    </dataset>
+                    <categorySeries>
+                        <seriesExpression><![CDATA["Market"]]></seriesExpression>
+                        <categoryExpression><![CDATA[String.valueOf($F{year})]]></categoryExpression>
+                        <valueExpression><![CDATA[$F{revenue}]]></valueExpression>
+                        <labelExpression><![CDATA[new java.text.DecimalFormat("#,##0").format($F{revenue})]]></labelExpression>
+                    </categorySeries>
+                </categoryDataset>
+                <barPlot isShowLabels="true">
+                    <plot><seriesColor seriesOrder="0" color="#1F4E79"/></plot>
+                    <itemLabel/>
+                    <categoryAxisLabelExpression><![CDATA["Year"]]></categoryAxisLabelExpression>
+                    <valueAxisLabelExpression><![CDATA["Revenue"]]></valueAxisLabelExpression>
+                    <valueAxisFormat><axisFormat tickLabelMask="#,##0"/></valueAxisFormat>
+                </barPlot>
+            </barChart>
+            <lineChart>
+                <chart>
+                    <reportElement x="0" y="320" width="555" height="430"/>
+                    <chartTitle><titleExpression><![CDATA["Revenue trend of the " + $P{TREND_STALLS} + " stalls with the highest total revenue"]]></titleExpression></chartTitle>
+                    <chartLegend position="Bottom"/>
+                </chart>
+                <categoryDataset>
+                    <dataset>
+                        <datasetRun subDataset="ChartData">
+                            <dataSourceExpression><![CDATA[$P{TREND_DATA}]]></dataSourceExpression>
+                        </datasetRun>
+                    </dataset>
+                    <categorySeries>
+                        <seriesExpression><![CDATA[$F{stallNumber} + " - " + $F{stallName}]]></seriesExpression>
+                        <categoryExpression><![CDATA[String.valueOf($F{year})]]></categoryExpression>
+                        <valueExpression><![CDATA[$F{revenue}]]></valueExpression>
+                    </categorySeries>
+                </categoryDataset>
+                <linePlot isShowShapes="true">
+                    <plot><seriesColor seriesOrder="0" color="#1F77B4"/><seriesColor seriesOrder="1" color="#FF7F0E"/><seriesColor seriesOrder="2" color="#2CA02C"/><seriesColor seriesOrder="3" color="#D62728"/><seriesColor seriesOrder="4" color="#9467BD"/><seriesColor seriesOrder="5" color="#8C564B"/><seriesColor seriesOrder="6" color="#E377C2"/><seriesColor seriesOrder="7" color="#7F7F7F"/><seriesColor seriesOrder="8" color="#BCBD22"/><seriesColor seriesOrder="9" color="#17BECF"/></plot>
+                    <categoryAxisLabelExpression><![CDATA["Year"]]></categoryAxisLabelExpression>
+                    <valueAxisLabelExpression><![CDATA["Revenue"]]></valueAxisLabelExpression>
+                    <valueAxisFormat><axisFormat tickLabelMask="#,##0"/></valueAxisFormat>
+                </linePlot>
+            </lineChart>
+        </band>
+    </title>
+    <detail>
+        <band height="16">
+            <frame>
+                <reportElement style="Row" x="0" y="0" width="555" height="16"/>
+                <textField>
+                    <reportElement x="0" y="0" width="60" height="16"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{stallNumber}]]></textFieldExpression>
+                </textField>
+                <textField textAdjust="ScaleFont">
+                    <reportElement x="60" y="0" width="255" height="16"/>
+                    <textElement verticalAlignment="Middle"><paragraph leftIndent="4"/></textElement>
+                    <textFieldExpression><![CDATA[$F{stallName}]]></textFieldExpression>
+                </textField>
+                <textField pattern="#,##0.00">
+                    <reportElement x="315" y="0" width="120" height="16"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle"><paragraph rightIndent="4"/></textElement>
+                    <textFieldExpression><![CDATA[$F{revenue}]]></textFieldExpression>
+                </textField>
+                <textField pattern="0.00'%'">
+                    <reportElement x="435" y="0" width="120" height="16"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle"><paragraph rightIndent="4"/></textElement>
+                    <textFieldExpression><![CDATA[$F{percentOfMarket}]]></textFieldExpression>
+                </textField>
+            </frame>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="355" y="4" width="160" height="14"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></textFieldExpression>
+            </textField>
+            <textField evaluationTime="Report">
+                <reportElement x="515" y="4" width="40" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -1,0 +1,168 @@
+@startuml class-diagram-control
+!pragma layout smetana
+title FoodHub Market - Order and payment management\nClass diagram 2 of 4: Control layer
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "control (Control layer)" {
+  class CustomerControl <<singleton>> {
+    - {static} instance : CustomerControl
+    + {static} getInstance() : CustomerControl
+    + findByPhone(phoneNumber : String) : Customer
+    + register(customer : Customer) : Customer
+    ~ {static} readById(conn : Connection, customerId : int) : Customer
+  }
+
+  class OrderControl <<singleton>> {
+    - {static} instance : OrderControl
+    - random : SecureRandom
+    - waiterService : IWaiterService
+    + {static} getInstance() : OrderControl
+    + setWaiterService(waiterService : IWaiterService) : void
+    + createOrder(customerId : int) : Order
+    + createGroupOrder(ownerCustomerId : int, purpose : String) : GroupOrder
+    + joinGroupOrder(groupCode : String, customerId : int) : GroupOrder
+    + getOrder(orderId : int) : Order
+    + getOrdersOfCustomer(customerId : int) : ArrayList<Order>
+    + getActiveOrders() : ArrayList<Order>
+    + addItem(orderId : int, customerId : int, dishId : int, quantity : int) : void
+    + updateItemQuantity(orderItemId : int, customerId : int, quantity : int) : void
+    + removeItem(orderItemId : int, customerId : int) : void
+    + submitOrder(orderId : int, customerId : int) : Order
+    + serveOrder(orderId : int, employeeId : int) : void
+    + getQrImage(order : GroupOrder) : Path
+    + readGroupCode(image : Path) : String
+    ~ {static} updateOrderStatus(conn : Connection, orderId : int) : boolean
+    ~ callWaiter(orderId : int) : void
+    ~ {static} readOrder(conn : Connection, orderId : int) : Order
+    ~ {static} readItem(rs : ResultSet) : OrderItem
+  }
+
+  class PaymentControl <<singleton>> {
+    - {static} instance : PaymentControl
+    - payMe : IPayMeService
+    - email : IEmailService
+    + {static} getInstance() : PaymentControl
+    + setPayMeService(payMe : IPayMeService) : void
+    + setEmailService(email : IEmailService) : void
+    + payShare(orderId : int, customerId : int) : Payment
+    ~ receipt(customer : Customer, order : Order, payment : Payment) : String
+    ~ {static} recordRefund(conn : Connection, item : OrderItem, now : LocalDateTime) : Refund
+    ~ sendRefunds(refunds : List<Refund>) : void
+  }
+
+  class KitchenControl <<singleton>> {
+    - {static} instance : KitchenControl
+    + {static} getInstance() : KitchenControl
+    + getStallsForStaff(employeeId : int) : ArrayList<Stall>
+    + getStall(stallNumber : int) : Stall
+    + getKitchenQueue(stallNumber : int, employeeId : int) : ArrayList<Order>
+    + startItem(orderItemId : int, employeeId : int) : void
+    + finishItem(orderItemId : int, employeeId : int) : void
+    + pauseStall(stallNumber : int, employeeId : int) : void
+    + resumeStall(stallNumber : int, employeeId : int) : void
+    + enforceTimeLimits(now : LocalDateTime) : int
+    ~ {static} staffRole(conn : Connection, employeeId : int) : String
+  }
+
+  class ReportControl <<singleton>> {
+    - {static} instance : ReportControl
+    + {static} TREND_STALLS : int = 10
+    ~ {static} REPORT_TEMPLATE : String = "YearlyRevenueReport.jrxml"
+    + {static} getInstance() : ReportControl
+    + getYearlyRevenue(employeeId : int) : ArrayList<YearlyStallRevenue>
+    + exportYearlyRevenuePdf(employeeId : int, file : Path) : Path
+    + exportYearlyRevenueJson(employeeId : int, file : Path) : Path
+    ~ topStalls(rows : List<YearlyStallRevenue>) : List<YearlyStallRevenue>
+    - marketTotals(rows : List<YearlyStallRevenue>) : List<YearlyStallRevenue>
+    - addTotals(conn : Connection, sql : String, revenue : TreeMap, sign : BigDecimal) : void
+    - getMarketName() : String
+    - requireManager(conn : Connection, employeeId : int) : void
+  }
+
+  class DishControl <<singleton>> {
+    + getAllStalls() : ArrayList<Stall>
+    + getDishesByStall(stallNumber : int) : ArrayList<Dish>
+    + getAllergenWarnings(ingredients : ArrayList<Ingredient>) : ArrayList<Allergen>
+  }
+
+  interface IPayMeService {
+    + requestPayment(customer : Customer, amount : double, reference : int) : boolean
+    + refund(customer : Customer, amount : double, reference : int) : void
+  }
+  interface IEmailService {
+    + send(to : Customer, subject : String, body : String) : void
+  }
+  interface IWaiterService {
+    + callWaiter(order : Order) : void
+  }
+  class MockPayMeService
+  class MockEmailService
+  class MockWaiterService
+
+  class Database <<utility>> {
+    ~ {static} open() : Connection
+    ~ {static} transaction(action : Transaction<T>) : T
+    ~ {static} nextId(conn : Connection, table : String, column : String) : int
+    ~ {static} time(value : Timestamp) : LocalDateTime
+  }
+
+  class Consts <<utility>> {
+    + {static} DB_FILE_PATH : String
+    + {static} CONN_STR : String
+    + {static} PREPARATION_LIMIT_MINUTES : int = 30
+    + {static} PAUSE_LIMIT_MINUTES : int = 10
+    + {static} MAX_QUANTITY : int = 20
+    + {static} OUTBOX_FOLDER : String = "outbox"
+    + {static} QR_FOLDER : String = "qr"
+    + {static} dataFolder(name : String) : Path
+  }
+
+  class Validation <<utility>> {
+    ~ {static} text(value : String, field : String, maxLength : int) : String
+    ~ {static} phone(value : String) : String
+  }
+}
+
+package "External libraries" {
+  class JasperCompileManager <<library>>
+  class JasperFillManager <<library>>
+  class JasperExportManager <<library>>
+  class ObjectMapper <<library Jackson>>
+  class QRCodeWriter <<library ZXing>>
+}
+
+MockPayMeService .up.|> IPayMeService
+MockEmailService .up.|> IEmailService
+MockWaiterService .up.|> IWaiterService
+PaymentControl "1" --> "1" IPayMeService : payMe
+PaymentControl "1" --> "1" IEmailService : email
+OrderControl "1" --> "1" IWaiterService : waiterService
+OrderControl ..> CustomerControl : readById
+OrderControl ..> KitchenControl : staffRole
+PaymentControl ..> OrderControl : readOrder
+PaymentControl ..> CustomerControl : readById
+KitchenControl ..> OrderControl : readOrder, updateOrderStatus, callWaiter
+KitchenControl ..> PaymentControl : recordRefund, sendRefunds
+ReportControl ..> KitchenControl : staffRole
+CustomerControl ..> Validation
+OrderControl ..> Validation
+CustomerControl ..> Database
+OrderControl ..> Database
+PaymentControl ..> Database
+KitchenControl ..> Database
+ReportControl ..> Database
+Database ..> Consts
+OrderControl ..> QRCodeWriter
+ReportControl ..> JasperCompileManager
+ReportControl ..> JasperFillManager
+ReportControl ..> JasperExportManager
+ReportControl ..> ObjectMapper
+
+note bottom of KitchenControl
+  enforceTimeLimits cancels and fully refunds each unready dish when
+  its order was submitted 30 or more minutes ago (the limit keeps
+  running during a pause), or its stall has been paused for more than 10 minutes.
+end note
+@enduml

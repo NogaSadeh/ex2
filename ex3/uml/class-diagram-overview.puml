@@ -1,0 +1,81 @@
+@startuml class-diagram-overview
+!pragma layout smetana
+title FoodHub Market - Order and payment management\nClass diagram 4 of 4: Entity-Control-Boundary overview\n(members are in diagrams 1-3)
+skinparam packageStyle rectangle
+hide members
+hide circle
+
+package "Boundary" {
+  class FoodHubApp
+  class OrderPanel
+  class AddDishDialog
+  class KitchenPanel
+  class ServingPanel
+  class ReportPanel
+}
+
+package "Control" {
+  class CustomerControl
+  class OrderControl
+  class PaymentControl
+  class KitchenControl
+  class ReportControl
+  class DishControl
+  interface IPayMeService
+  interface IEmailService
+  interface IWaiterService
+  class Database
+}
+
+package "Entity" {
+  class Customer
+  class Order
+  class GroupOrder
+  class OrderItem
+  class Payment
+  class PaymentAllocation
+  class Refund
+  class Stall
+  class Dish
+  class YearlyStallRevenue
+}
+
+package "External systems" {
+  class "PayMe system" as PayMe
+  class "Email server" as Mail
+  class "Waiter call" as Waiter
+  class "FoodHub.accdb (MS Access)" as DB
+}
+
+OrderPanel ..> CustomerControl
+OrderPanel ..> OrderControl
+OrderPanel ..> PaymentControl
+AddDishDialog ..> DishControl
+AddDishDialog ..> OrderControl
+KitchenPanel ..> KitchenControl
+ServingPanel ..> OrderControl
+ReportPanel ..> ReportControl
+FoodHubApp ..> KitchenControl : enforceTimeLimits
+
+CustomerControl .down.> Customer
+OrderControl .down.> Order
+OrderControl .down.> GroupOrder
+OrderControl .down.> OrderItem
+PaymentControl .down.> Payment
+PaymentControl .down.> PaymentAllocation
+PaymentControl .down.> Refund
+KitchenControl .down.> Stall
+ReportControl .down.> YearlyStallRevenue
+DishControl .down.> Dish
+
+PaymentControl --> IPayMeService
+PaymentControl --> IEmailService
+OrderControl --> IWaiterService
+IPayMeService ..> PayMe
+IEmailService ..> Mail
+IWaiterService ..> Waiter
+Database ..> DB
+IPayMeService -[hidden]down- Payment
+IWaiterService -[hidden]down- Order
+Payment -[hidden]down- PayMe
+@enduml

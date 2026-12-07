@@ -1,0 +1,91 @@
+@startuml sequence-yearly-revenue-report
+title FoodHub Market - Sequence diagram: generate the Yearly Revenue Report (PDF)\nThe boundary and control objects already exist.
+skinparam sequenceMessageAlign left
+autonumber
+hide footbox
+
+actor "Market manager" as Manager
+boundary ":ReportPanel" as Panel
+boundary ":FoodHubApp" as App
+control ":ReportControl" as Report
+control "Database" as Db <<utility>>
+control "KitchenControl" as Kitchen <<static>>
+database "FoodHub.accdb" as Access
+entity ":YearlyStallRevenue" as Row
+participant "JasperCompileManager" as Compile <<JasperReports>>
+participant "JasperFillManager" as Fill <<JasperReports>>
+participant "JasperExportManager" as Export <<JasperReports>>
+
+Manager -> Panel : enter employee ID, click "Save as PDF..."
+activate Panel
+Panel -> Panel : save("YearlyRevenueReport.pdf", ..., exportYearlyRevenuePdf, open = true)
+Panel -> App : number(employee, "employee ID")
+App --> Panel : employeeId
+Panel -> Manager : show file chooser
+Manager --> Panel : file
+Panel -> App : runTask("Making the report...", task, finished)
+activate App
+note right of App : the task runs on the background thread;\nthe window is disabled until it ends
+App -> Report : exportYearlyRevenuePdf(employeeId, file)
+activate Report
+
+Report -> Report : getYearlyRevenue(employeeId)
+activate Report
+Report -> Db : transaction(action)
+activate Db
+Db -> Access : open() connection
+Db -> Report : action.run(conn)
+Report -> Kitchen : staffRole(conn, employeeId)
+activate Kitchen
+Kitchen -> Access : SELECT StaffRole FROM Staff WHERE EmployeeID = ?
+Kitchen --> Report : role
+deactivate Kitchen
+alt role is not MARKET_MANAGER
+  Report --> App : IllegalArgumentException("Only a market manager can make the Yearly Revenue Report.")
+  App -> Manager : showError(error)
+else role is MARKET_MANAGER
+  Report -> Report : addTotals(conn, SQL_SEL_ALLOCATIONS, revenue, +1)
+  Report -> Access : sum of confirmed PaymentAllocation by year and stall
+  Report -> Report : addTotals(conn, SQL_SEL_REFUNDS, revenue, -1)
+  Report -> Access : sum of Refund by year and stall
+  Report -> Access : SELECT StallNumber, StallName FROM Stall
+  loop for each year (ascending)
+    Report -> Report : marketRevenue = sum of the stall revenues of the year
+    loop for each stall with revenue in the year
+      create Row
+      Report -> Row : new YearlyStallRevenue(year, stallNumber, stallName, revenue, marketRevenue)
+    end
+    Report -> Report : sort the rows of the year by revenue (descending)
+  end
+  Db -> Access : commit, close
+  Db --> Report : rows
+  deactivate Db
+  deactivate Report
+
+  Report -> Report : getResourceAsStream(REPORT_TEMPLATE)
+  Report -> Compile : compileReport(template)
+  activate Compile
+  Compile --> Report : report
+  deactivate Compile
+  Report -> Report : parameters = {MARKET_NAME: getMarketName(),\nGENERATED_AT, TREND_STALLS = 10,\nTREND_DATA: topStalls(rows), MARKET_DATA: marketTotals(rows)}
+  Report -> Fill : fillReport(report, parameters, new JRBeanCollectionDataSource(rows))
+  activate Fill
+  loop for each row
+    Fill -> Row : getYear(), getStallNumber(), getStallName(),\ngetRevenue(), getMarketRevenue(), getPercentOfMarket()
+  end
+  Fill -> Fill : draw the market revenue bar chart and the trend line chart
+  Fill --> Report : print
+  deactivate Fill
+  Report -> Export : exportReportToPdfFile(print, file)
+  activate Export
+  Export --> Report : PDF file written
+  deactivate Export
+  Report --> App : file
+  deactivate Report
+  App -> Panel : finished(file)
+  deactivate App
+  Panel -> App : setStatus("Saved " + file)
+  Panel -> Manager : Desktop.open(file): show the PDF report
+end
+deactivate Panel
+@enduml

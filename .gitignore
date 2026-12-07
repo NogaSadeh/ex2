@@ -26,3 +26,11 @@ replay_pid*
 
 # Build output of FoodHub/build/build-exe.sh
 FoodHub/build/out/
+
+# ex3: libraries are committed; build output and run-time files are not
+!ex3/FoodHub/lib/*.jar
+ex3/FoodHub/build/out/
+ex3/FoodHub/bin/
+ex3/outbox/
+ex3/qr/
+ex3/assets/
