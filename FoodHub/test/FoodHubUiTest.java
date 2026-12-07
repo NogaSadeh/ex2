@@ -22,6 +22,7 @@ public class FoodHubUiTest {
                 catch (Exception e) { throw new RuntimeException(e); }
                 app = new FoodHubApp(null); app.setVisible(true);
             });
+            idle();
             edt(() -> {
                 check(!button("Detect ingredients").isEnabled(), "Vision interface is disconnected by default");
                 field("Representative employee ID").setText("10006");
@@ -83,7 +84,7 @@ public class FoodHubUiTest {
             });
             edt(() -> {
                 JTabbedPane tabs = all(app, JTabbedPane.class).get(0);
-                tabs.setSelectedIndex(1); button("Refresh ingredients").doClick();
+                tabs.setSelectedIndex(1);
             });
             idle();
             edt(() -> {

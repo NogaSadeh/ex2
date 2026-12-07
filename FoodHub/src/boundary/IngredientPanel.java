@@ -27,7 +27,7 @@ class IngredientPanel extends JPanel {
     private final JTable table = new JTable(model);
 
     /**
-     * Creates the tab with its table and its buttons.
+     * Creates the tab with its table and its buttons, and starts to load the ingredients.
      *
      * @param app the main window
      */
@@ -55,6 +55,7 @@ class IngredientPanel extends JPanel {
             if (JOptionPane.showConfirmDialog(app, "Delete " + ingredient.getIngredientName() + "?", "Delete ingredient", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
             app.runTask("Deleting ingredient...", () -> control.deleteIngredient(ingredient.getIngredientId()), deleted -> refresh());
         }));
+        refresh();
     }
 
     /**
