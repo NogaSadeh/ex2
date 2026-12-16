@@ -1,0 +1,2 @@
+On the serving screen, entering an employee ID doesn't work.
+In the kitchen, it loads the stations but doesn't display the orders.

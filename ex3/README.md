@@ -28,7 +28,6 @@ With the application, you can:
 
 | Item | Location |
 |---|---|
-| UML class diagrams (4) and sequence diagram | [`uml/`](uml/) (PlantUML source `.puml` and image `.png`) |
 | Microsoft Access database (schema and data) | [`FoodHub.accdb`](FoodHub.accdb) |
 | Full, documented Java code | [`FoodHub/`](FoodHub/) (Eclipse project; all classes and members have Javadoc) |
 | JasperReports template | [`FoodHub/src/control/YearlyRevenueReport.jrxml`](FoodHub/src/control/YearlyRevenueReport.jrxml) |
@@ -41,7 +40,6 @@ ex3/
 ├── FoodHub_AllergenCatalog.xml    Example allergen catalog to import (from ex2)
 ├── README.md
 ├── docs/                          Assignment instructions and descriptions
-├── uml/                           Class diagrams and sequence diagram
 └── FoodHub/                       Eclipse project (name: FoodHub-ex3)
     ├── src/
     │   ├── Entity/                Entity layer
