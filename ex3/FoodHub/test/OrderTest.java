@@ -61,7 +61,7 @@ public class OrderTest {
         single = orders.getOrder(single.getOrderId());
         check(single.getItems().size() == 2 && single.getItems().get(0).getQuantity() == 3, "Add dishes from two stalls; merge the same dish");
         expectFailure(() -> orders.addItem(orders.getOrdersOfCustomer(owner.getCustomerId()).get(0).getOrderId(), owner.getCustomerId(), dish1, 0), "Reject quantity 0");
-        expectFailure(() -> orders.addItem(orders.getOrdersOfCustomer(owner.getCustomerId()).get(0).getOrderId(), owner.getCustomerId(), dish1, Consts.MAX_QUANTITY), "Reject a quantity above the maximum");
+        expectFailure(() -> orders.addItem(orders.getOrdersOfCustomer(owner.getCustomerId()).get(0).getOrderId(), owner.getCustomerId(), dish1, Consts.MAX_QUANTITY + 1), "Reject a quantity above the maximum");
         int singleId = single.getOrderId();
         expectFailure(() -> orders.submitOrder(singleId, owner.getCustomerId()), "Reject submission before payment");
         Payment paid = payments.payShare(singleId, owner.getCustomerId());
@@ -116,6 +116,9 @@ public class OrderTest {
         int item1 = active.getItems().stream().filter(i -> i.getStallNumber() == 1).findFirst().orElseThrow().getOrderItemId();
         check(kitchen.getKitchenQueue(1, 10006).stream().anyMatch(o -> o.getOrderId() == groupId), "Send the dishes to the kitchen of their stall");
         check(kitchen.getStallsForStaff(10001).size() == 105 && kitchen.getStallsForStaff(10006).size() == 2, "A manager sees all stalls; a representative sees theirs");
+        check(kitchen.getStallsWithDishes().contains(1) && !kitchen.getStallsWithDishes().contains(2), "List only the stalls that have dishes in their queue");
+        check(orders.getActiveOrders(10006).stream().anyMatch(o -> o.getOrderId() == groupId), "Show the submitted order to the staff");
+        expectFailure(() -> orders.getActiveOrders(999999), "Reject an unknown employee on the serving list");
         expectFailure(() -> kitchen.startItem(item1, 10008), "Reject a representative of another stall");
         expectFailure(() -> kitchen.startItem(item1, 999999), "Reject an unknown employee");
         expectFailure(() -> kitchen.finishItem(item1, 10006), "A dish must start before it is ready");
@@ -186,10 +189,27 @@ public class OrderTest {
                 "Subtract refunds from the stall revenue");
         Path pdf = reports.exportYearlyRevenuePdf(10001, database.resolveSibling("report.pdf"));
         check(new String(Files.readAllBytes(pdf), 0, 5).equals("%PDF-"), "Make the PDF report with JasperReports");
+        check(emptyReportFills(), "Fill the report template when there is no data");
         JsonNode json = new ObjectMapper().readTree(reports.exportYearlyRevenueJson(10001, database.resolveSibling("report.json")).toFile());
         check(json.get("years").get(0).get("year").asInt() == 2023 && json.get("years").get(0).get("stalls").size() == rows.stream().filter(r -> r.getYear() == 2023).count(),
                 "Make the JSON version for the accounting firm");
         System.out.println("Passed " + checks + " order checks. Database copy: " + database);
+    }
+
+    /** {@return true if the report template fills with an empty data set} The parameters are the same as in ReportControl. */
+    private static boolean emptyReportFills() throws Exception {
+        net.sf.jasperreports.engine.JasperReport report = net.sf.jasperreports.engine.JasperCompileManager.compileReport(
+                ReportControl.class.getResourceAsStream("YearlyRevenueReport.jrxml"));
+        java.util.Map<String, Object> parameters = new java.util.HashMap<>();
+        parameters.put("MARKET_NAME", "FoodHub Market");
+        parameters.put("GENERATED_AT", "-");
+        parameters.put("TREND_STALLS", 10);
+        parameters.put("TREND_DATA", new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource(List.of()));
+        parameters.put("MARKET_DATA", new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource(List.of()));
+        try {
+            net.sf.jasperreports.engine.JasperFillManager.fillReport(report, parameters, new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource(List.of()));
+            return true;
+        } catch (net.sf.jasperreports.engine.JRException e) { return false; }
     }
 
     private static OrderStatus status(int orderId) { return OrderControl.getInstance().getOrder(orderId).getStatus(); }

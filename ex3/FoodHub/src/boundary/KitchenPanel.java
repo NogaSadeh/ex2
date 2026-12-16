@@ -33,6 +33,8 @@ class KitchenPanel extends JPanel implements FoodHubApp.LiveView {
     private final JComboBox<Stall> stalls = new JComboBox<>();
     /** Kitchen state of the selected stall. */
     private final JLabel kitchen = new JLabel(" ");
+    /** Tells the staff member why the table is empty. */
+    private final JLabel empty = new JLabel(" ");
     /** Pauses or resumes the kitchen. */
     private final JButton pause = new JButton("Pause kitchen");
     /** The dishes to prepare. */
@@ -68,7 +70,10 @@ class KitchenPanel extends JPanel implements FoodHubApp.LiveView {
         top.add(kitchen);
         top.add(pause);
         add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel center = new JPanel(new BorderLayout(0, 6));
+        center.add(empty, BorderLayout.NORTH);
+        center.add(new JScrollPane(table), BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         JPanel south = new JPanel(new BorderLayout());
         south.add(new JLabel("<html>Dishes that are not ready " + Consts.PREPARATION_LIMIT_MINUTES + " minutes after the submission are canceled and refunded. "
                 + "A kitchen that is paused for more than " + Consts.PAUSE_LIMIT_MINUTES + " minutes cancels all its unready dishes.</html>"), BorderLayout.CENTER);
@@ -102,14 +107,16 @@ class KitchenPanel extends JPanel implements FoodHubApp.LiveView {
         updateButtons();
     }
 
-    /** Loads the stalls of the staff member. */
+    /** Loads the stalls of the staff member, and selects the first stall that has dishes in its queue. */
     private void loadStalls() {
         int id = FoodHubApp.number(employee, "employee ID");
-        app.runTask("Loading your stalls...", () -> control.getStallsForStaff(id), list -> {
+        app.runTask("Loading your stalls...", () -> new Stalls(control.getStallsForStaff(id), control.getStallsWithDishes()), result -> {
+            List<Stall> list = result.stalls();
             employeeId = id;
             loading = true;
             stalls.removeAllItems();
             for (Stall s : list) stalls.addItem(s);
+            list.stream().filter(s -> result.withDishes().contains(s.getStallNumber())).findFirst().ifPresent(stalls::setSelectedItem);
             loading = false;
             stall = (Stall) stalls.getSelectedItem();
             reload();
@@ -171,6 +178,8 @@ class KitchenPanel extends JPanel implements FoodHubApp.LiveView {
                 if (item.getOrderItemId() == selected) table.setRowSelectionInterval(shown.size() - 1, shown.size() - 1);
             }
         }
+        empty.setText(stall != null && shown.isEmpty()
+                ? "No dishes to prepare at this stall. Dishes show here after a customer submits an order." : " ");
         if (current == null) kitchen.setText(" ");
         else if (current.isPaused()) kitchen.setText("<html>Kitchen: <b style='color:#A00000'>PAUSED</b> since " + FoodHubApp.format(current.getPausedSince()) + "</html>");
         else kitchen.setText("<html>Kitchen: <b style='color:#006000'>working</b></html>");
@@ -196,4 +205,12 @@ class KitchenPanel extends JPanel implements FoodHubApp.LiveView {
      * @param orders the active orders with the dishes of the stall
      */
     private record Queue(Stall stall, List<Order> orders) {}
+
+    /**
+     * Result of a background load of the stalls.
+     *
+     * @param stalls     the stalls of the staff member
+     * @param withDishes the numbers of the stalls that have dishes in their queue
+     */
+    private record Stalls(List<Stall> stalls, List<Integer> withDishes) {}
 }

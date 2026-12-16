@@ -42,7 +42,7 @@
                 </textField>
                 <textField pattern="#,##0.00">
                     <reportElement x="0" y="27" width="555" height="14"/>
-                    <textFieldExpression><![CDATA["Market revenue: " + new java.text.DecimalFormat("#,##0.00").format($F{marketRevenue})]]></textFieldExpression>
+                    <textFieldExpression><![CDATA["Market revenue: " + ($F{marketRevenue} == null ? "-" : new java.text.DecimalFormat("#,##0.00").format($F{marketRevenue}))]]></textFieldExpression>
                 </textField>
                 <staticText>
                     <reportElement style="Header" x="0" y="42" width="60" height="16"/>

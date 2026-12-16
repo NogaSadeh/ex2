@@ -29,6 +29,38 @@ public class OrderUiTest {
             });
             idle();
             edt(() -> {
+                tabs().setSelectedIndex(tabs().indexOfTab("Kitchen"));
+                field("Staff employee ID").setText("10001");
+                field("Staff employee ID").postActionEvent();
+            });
+            idle();
+            edt(() -> {
+                check(table("Dishes to prepare").getRowCount() > 0 && !labelContains("No dishes to prepare"), "Load the stalls with Enter; select the first stall with dishes");
+                all(openTab(), JComboBox.class).get(0).setSelectedIndex(0);
+            });
+            idle();
+            edt(() -> {
+                check(table("Dishes to prepare").getRowCount() == 0 && labelContains("No dishes to prepare"), "Tell the staff member why the queue is empty");
+                tabs().setSelectedIndex(tabs().indexOfTab("Serving"));
+                check(table("Active orders").getRowCount() == 0 && !button("Refresh").isEnabled(), "Show no orders before the employee ID");
+                field("Staff employee ID").setText("999999");
+            });
+            respondToDialog("OK");
+            edt(() -> field("Staff employee ID").postActionEvent());
+            idle();
+            waitNoDialog();
+            edt(() -> {
+                check(table("Active orders").getRowCount() == 0, "Reject an employee ID that is not staff");
+                field("Staff employee ID").setText("10001");
+                field("Staff employee ID").postActionEvent();
+            });
+            idle();
+            edt(() -> {
+                check(table("Active orders").getRowCount() > 0 && button("Refresh").isEnabled(), "Load the active orders with Enter");
+                tabs().setSelectedIndex(0);
+            });
+            idle();
+            edt(() -> {
                 check(tabs().getTitleAt(0).equals("Customer orders"), "Open the customer tab first");
                 check(!button("New order").isEnabled() && !button("Pay my part").isEnabled(), "Disable order actions before sign-in");
                 field("Phone number").setText("050-000-0001");
@@ -96,7 +128,7 @@ public class OrderUiTest {
                 shot(app, "kitchen-tab.png");
                 tabs().setSelectedIndex(tabs().indexOfTab("Serving"));
                 field("Staff employee ID").setText("10001");
-                button("Refresh").doClick();
+                button("Load orders").doClick();
             });
             idle();
             int[] before = new int[1];

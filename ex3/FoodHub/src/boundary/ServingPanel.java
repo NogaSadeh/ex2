@@ -37,9 +37,13 @@ class ServingPanel extends JPanel implements FoodHubApp.LiveView {
     private final ArrayList<Order> shown = new ArrayList<>();
     /** Records that the waiter served the selected order. */
     private final JButton serve = new JButton("Waiter arrived: serve order");
+    /** Reloads the active orders. Enabled after the staff member loads the orders. */
+    private final JButton refresh = new JButton("Refresh");
+    /** ID of the loaded staff member, or 0 before the orders are loaded. */
+    private int employeeId;
 
     /**
-     * Creates the tab and loads the active orders.
+     * Creates the tab. The active orders show after the staff member enters a valid employee ID.
      *
      * @param app the main window
      */
@@ -49,6 +53,8 @@ class ServingPanel extends JPanel implements FoodHubApp.LiveView {
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEADING));
         FoodHubApp.label(top, "Staff employee ID", employee);
+        JButton load = new JButton("Load orders");
+        top.add(load);
         top.add(new JLabel("Orders that are ready to be served are waiting for a waiter."));
         add(top, BorderLayout.NORTH);
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(orderTable),
@@ -56,25 +62,40 @@ class ServingPanel extends JPanel implements FoodHubApp.LiveView {
         split.setResizeWeight(0.6);
         add(split, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-        JButton refresh = new JButton("Refresh");
         actions.add(refresh); actions.add(serve);
         add(actions, BorderLayout.SOUTH);
         orderTable.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) showItems(); });
-        refresh.addActionListener(e -> app.runTask("Loading the active orders...", control::getActiveOrders, this::show));
+        load.addActionListener(e -> app.perform(this::loadOrders));
+        employee.addActionListener(e -> app.perform(this::loadOrders));
+        refresh.addActionListener(e -> app.runTask("Loading the active orders...", () -> control.getActiveOrders(employeeId), this::show));
         serve.addActionListener(e -> app.perform(() -> {
-            int id = FoodHubApp.number(employee, "employee ID");
+            int id = employeeId;
             Order order = selected();
-            app.runTask("Closing the order...", () -> { control.serveOrder(order.getOrderId(), id); return control.getActiveOrders(); }, list -> {
+            app.runTask("Closing the order...", () -> { control.serveOrder(order.getOrderId(), id); return control.getActiveOrders(id); }, list -> {
                 show(list);
                 app.setStatus("Order " + order.getOrderId() + " was served and closed.");
             });
         }));
+        refresh.setEnabled(false);
         showItems();
+    }
+
+    /** Checks the employee ID and loads the active orders. */
+    private void loadOrders() {
+        int id = FoodHubApp.number(employee, "employee ID");
+        app.runTask("Loading the active orders...", () -> control.getActiveOrders(id), list -> {
+            employeeId = id;
+            refresh.setEnabled(true);
+            show(list);
+        });
     }
 
     /** {@inheritDoc} Reloads the active orders in the background and keeps the selected order. */
     @Override
-    public void refreshQuietly() { app.runQuietly(control::getActiveOrders, this::show); }
+    public void refreshQuietly() {
+        int id = employeeId;
+        if (id != 0) app.runQuietly(() -> control.getActiveOrders(id), this::show);
+    }
 
     /**
      * Shows the active orders.

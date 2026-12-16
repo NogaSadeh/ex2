@@ -205,11 +205,14 @@ public class OrderControl {
     /**
      * Gets the submitted orders that are not served and not canceled, for the staff.
      *
+     * @param employeeId ID of the staff member
      * @return the active orders, oldest submission first
-     * @throws IllegalStateException if the database cannot be read
+     * @throws IllegalArgumentException if the employee is not a staff member
+     * @throws IllegalStateException    if the database cannot be read
      */
-    public ArrayList<Order> getActiveOrders() {
+    public ArrayList<Order> getActiveOrders(int employeeId) {
         try (Connection conn = Database.open(); PreparedStatement stmt = conn.prepareStatement(SQL_SEL_ACTIVE_ORDERS)) {
+            KitchenControl.staffRole(conn, employeeId);
             return readOrders(conn, stmt);
         } catch (SQLException e) { throw readFailure(e); }
     }

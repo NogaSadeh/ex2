@@ -42,6 +42,11 @@ public class KitchenControl {
             "SELECT DISTINCT o.OrderID, o.SubmittedDate FROM (CustomerOrder o INNER JOIN OrderItem i ON o.OrderID = i.OrderID) " +
             "INNER JOIN Dish d ON i.DishID = d.DishID WHERE d.StallNumber = ? " +
             "AND o.OrderStatus IN ('ORDERED', 'BEING_COOKED', 'READY_TO_BE_SERVED') ORDER BY o.SubmittedDate, o.OrderID";
+    /** Selects the numbers of the stalls that have dishes (not canceled) in active orders. */
+    static final String SQL_SEL_BUSY_STALLS =
+            "SELECT DISTINCT d.StallNumber FROM (CustomerOrder o INNER JOIN OrderItem i ON o.OrderID = i.OrderID) " +
+            "INNER JOIN Dish d ON i.DishID = d.DishID WHERE i.ItemStatus <> 'CANCELED' " +
+            "AND o.OrderStatus IN ('ORDERED', 'BEING_COOKED', 'READY_TO_BE_SERVED') ORDER BY d.StallNumber";
 
     /** Singleton: use {@link #getInstance()}. */
     private KitchenControl() {}
@@ -69,6 +74,22 @@ public class KitchenControl {
                 try (ResultSet rs = stmt.executeQuery()) { while (rs.next()) stalls.add(readStall(rs)); }
                 return stalls;
             }
+        });
+    }
+
+    /**
+     * Gets the stalls that have dishes in their kitchen queue: dishes that are not canceled, in active orders.
+     *
+     * @return the stall numbers, in ascending order
+     * @throws IllegalStateException if the database cannot be read
+     */
+    public ArrayList<Integer> getStallsWithDishes() {
+        return Database.transaction(conn -> {
+            ArrayList<Integer> numbers = new ArrayList<>();
+            try (PreparedStatement stmt = conn.prepareStatement(SQL_SEL_BUSY_STALLS); ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) numbers.add(rs.getInt(1));
+            }
+            return numbers;
         });
     }
 

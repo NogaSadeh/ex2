@@ -73,7 +73,7 @@ ex3/
 5. On the **Kitchen** tab, type the employee ID `10001` (market manager, all stalls) and click **Load my stalls**.
    Select the stall of your dish. Select the dish, then click **Start cooking** and **Mark ready**.
    The system calls a waiter (see `outbox/waiter-calls.txt`).
-6. On the **Serving** tab, type `10001`, select the order with the status *Ready to be served*, and click
+6. On the **Serving** tab, type `10001` and click **Load orders** (or press Enter). Select the order with the status *Ready to be served*, and click
    **Waiter arrived: serve order**. The order is closed.
 
 **B. A group order**
@@ -102,8 +102,8 @@ cannot make the report.
 | Tab | Who uses it | What it does |
 |---|---|---|
 | **Customer orders** | Customer | Sign in with a phone number (or register). The left side shows *My orders*, and the buttons **New order**, **New group order**, **Join with code** and **Join with QR image**. The right side shows the selected order: status, group code and QR code, participants with their part of the bill and payment status, and all ordered dishes with their progress. The **Next step** line tells the customer what to do. Buttons that the rules do not allow are disabled. |
-| **Kitchen** | Stall representative or market manager | Enter the employee ID and select a stall. The table shows the dishes to prepare and the time that is left before the 30-minute limit. **Start cooking**, **Mark ready**, **Pause kitchen** / **Resume kitchen**. |
-| **Serving** | Staff | All submitted orders that are not closed, with the number of ready and canceled dishes. **Waiter arrived: serve order** closes an order that is ready to be served. |
+| **Kitchen** | Stall representative or market manager | Enter the employee ID and click **Load my stalls** (or press Enter). The first stall that has dishes is selected. You can select another stall. The table shows the dishes to prepare and the time that is left before the 30-minute limit. **Start cooking**, **Mark ready**, **Pause kitchen** / **Resume kitchen**. If the stall has no dishes, a message tells you that dishes show after a customer submits an order. |
+| **Serving** | Staff | Enter the employee ID and click **Load orders** (or press Enter). The table shows all submitted orders that are not closed, with the number of ready and canceled dishes. **Waiter arrived: serve order** closes an order that is ready to be served. |
 | **Reports** | Market manager | The Yearly Revenue Report as a table (you can sort it by any column), **Save as PDF...** and **Save JSON for the accounting firm...**. |
 | **Dishes**, **Ingredients**, **Allergen catalog** | Staff | The ex2 functions (see the ex2 README in the repository root). |
 
@@ -330,8 +330,8 @@ so the tests do not change `FoodHub.accdb`.
 
 | Test | What it checks |
 |---|---|
-| `OrderTest` (66 checks) | Customers (find, register, duplicate phone, invalid email). Individual orders (add, merge, quantity limits, payment before submission, allocation for each stall, receipt content, lock after payment). Group orders (code and QR code, join by code, maximum 5 participants, only own dishes, only the owner submits, all must pay, refused payment, lock after submission). Kitchen (permissions, start and finish, pause and resume, waiter call, serving). Time limits (30 minutes, pause of more than 10 minutes, refunds, canceled orders). Report (order by year, sums, percentages, refunds, PDF, JSON, manager only). |
-| `OrderUiTest` (15 checks) | The order tabs: sign in, new order, add-dish dialog with allergen warnings, pay, submit, kitchen start and ready, serving, report table. It also saves screenshots of the tabs to the given folder. |
+| `OrderTest` (70 checks) | Customers (find, register, duplicate phone, invalid email). Individual orders (add, merge, quantity limits, payment before submission, allocation for each stall, receipt content, lock after payment). Group orders (code and QR code, join by code, maximum 5 participants, only own dishes, only the owner submits, all must pay, refused payment, lock after submission). Kitchen (permissions, stalls with dishes, start and finish, pause and resume, waiter call, serving list, serving). Time limits (30 minutes, pause of more than 10 minutes, refunds, canceled orders). Report (order by year, sums, percentages, refunds, PDF, PDF with no data, JSON, manager only). |
+| `OrderUiTest` (20 checks) | The order tabs: kitchen and serving employee ID (Enter, unknown ID, first stall with dishes, empty-queue message), sign in, new order, add-dish dialog with allergen warnings, pay, submit, kitchen start and ready, serving, report table. It also saves screenshots of the tabs to the given folder. |
 | `FoodHubTest` (51 checks), `FoodHubUiTest` (15 checks) | The ex2 tests. |
 
 From the `ex3` folder (after you compile to `out`, as in section 8):
@@ -344,7 +344,7 @@ java -cp "out-test:out:FoodHub/lib/*" FoodHubTest FoodHub.accdb FoodHub/test/dat
 java -cp "out-test:out:FoodHub/lib/*" FoodHubUiTest FoodHub.accdb ui-screenshot.png
 ```
 
-Expected output: `Passed 66 order checks.`, `Passed 15 order UI checks.`, `Passed 51 checks.` and `Passed 15 UI checks.`
+Expected output: `Passed 70 order checks.`, `Passed 20 order UI checks.`, `Passed 51 checks.` and `Passed 15 UI checks.`
 
 ---
 

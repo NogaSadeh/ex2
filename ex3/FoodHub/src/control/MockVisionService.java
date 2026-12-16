@@ -21,7 +21,7 @@ public class MockVisionService implements IVisionService {
      */
     @Override
     public ArrayList<Ingredient> detectIngredientsFromImage(String imagePath) {
-        // מדמה זיהוי ראשוני מתוך רכיבים קיימים במערכת עבור תמונת המנה
+        // Simulates a first detection: takes ingredients that are already in the system.
         ArrayList<Ingredient> allIngredients = DishControl.getInstance().getAllIngredients();
         ArrayList<Ingredient> detected = new ArrayList<>();
         
