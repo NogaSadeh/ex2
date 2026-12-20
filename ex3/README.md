@@ -3,8 +3,7 @@
 Assignment 3, *Design and Implementation of Information Systems*, Semester A 2027, University of Haifa.
 
 This folder contains the design and the Java implementation of the FoodHub Market **order and payment
-management**. The scope comes from the original and the additional descriptions
-([`docs/descriptions ( (original, additional).txt`](docs/)). The design follows the Entity-Control-Boundary
+management**. The scope comes from the original and the additional descriptions. The design follows the Entity-Control-Boundary
 (ECB) pattern. The data is in a Microsoft Access database. The Yearly Revenue Report is made with **JasperReports**.
 
 The project extends the ex2 project (dishes, ingredients and allergens). The ex2 functions are still available.
@@ -39,7 +38,7 @@ ex3/
 ├── FoodHub.exe                    Windows executable (double-click to start)
 ├── FoodHub_AllergenCatalog.xml    Example allergen catalog to import (from ex2)
 ├── README.md
-├── docs/                          Assignment instructions and descriptions
+├── ex3_solution_2027_group13.docx UML class diagram and sequence diagram
 └── FoodHub/                       Eclipse project (name: FoodHub-ex3)
     ├── src/
     │   ├── Entity/                Entity layer
@@ -183,18 +182,8 @@ The limits are constants in `control.Consts`: `PREPARATION_LIMIT_MINUTES = 30`, 
 
 ## 5. Architecture (Entity-Control-Boundary)
 
-The UML diagrams in [`uml/`](uml/) show the full design:
-
-| Diagram | File |
-|---|---|
-| Class diagram 1: Entity layer | [`uml/class-diagram-entity.png`](uml/class-diagram-entity.png) |
-| Class diagram 2: Control layer | [`uml/class-diagram-control.png`](uml/class-diagram-control.png) |
-| Class diagram 3: Boundary layer | [`uml/class-diagram-boundary.png`](uml/class-diagram-boundary.png) |
-| Class diagram 4: ECB overview | [`uml/class-diagram-overview.png`](uml/class-diagram-overview.png) |
-| Sequence diagram: generate the Yearly Revenue Report | [`uml/sequence-yearly-revenue-report.png`](uml/sequence-yearly-revenue-report.png) |
-
-To render the `.puml` files again, use PlantUML 1.2026.10 or later: `java -jar plantuml.jar -tpng uml/*.puml`.
-The class diagrams use the built-in Smetana layout, so you do not need Graphviz.
+The UML class diagram and the sequence diagram (generate the Yearly Revenue Report) are in
+[`ex3_solution_2027_group13.docx`](ex3_solution_2027_group13.docx).
 
 ### Entity (`FoodHub/src/Entity`)
 
