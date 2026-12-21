@@ -117,7 +117,25 @@ def read_section(heading):
         result["note"] = "Details are in the subsections - read each one separately."
     if "נקודות הכאב" in s["title"]:
         result["note"] = "The pain-point table of this section is returned by read_pain_point_table."
+    rows = _pain_rows_for(s)
+    if rows:
+        result["pain_point_rows"] = rows
+        result["source_note"] = ("Rows of the pain-point table that belong to this screen or are "
+                                 "named in its text. The 'מקור' column says what supports each "
+                                 "decision; 'השערה' means a hypothesis that was not checked with "
+                                 "the lab workers themselves.")
     return result
+
+def _pain_rows_for(s):
+    """Pain-point table rows for a screen section: same screen number, or decision named in the text."""
+    m = re.search(r"מסך (\d)", s["title"])
+    if not m or not book.tables:
+        return []
+    text = "\n".join(s["paras"])
+    rows = read_pain_point_table()["rows"]
+    return [r for r in rows
+            if m.group(1) in re.findall(r"\d", r.get("מסך", ""))
+            or any(q in text for q in re.findall(r'"([^"]+)"', r.get("ההחלטה בעיצוב", "")))]
 
 def read_pain_point_table():
     if not book.tables:
@@ -158,6 +176,7 @@ def show(x, n=500):
 show(list_sections(), 300)
 show(read_section("5.2"))
 show(read_section("5"))
+show(read_section("5.5").get("pain_point_rows"), 700)   # must include the "מה השתנה" row
 show(read_section("no such section"), 300)
 show(read_pain_point_table(), 700)
 show(search_book("מקרר"), 600)
@@ -180,7 +199,9 @@ read_section_fn = types.FunctionDeclaration(
                  "Use the number (for example '5.2') or the title. A main chapter such as "
                  "'5' returns only its short intro plus the list of its sub-chapters; read "
                  "each sub-chapter separately for the details. Chapter 7.1 is the full "
-                 "transcript of the single real stakeholder interview. If the section does "
+                 "transcript of the single real stakeholder interview. For a screen section "
+                 "(5.2-5.5) it also returns the matching rows of the pain-point table, with "
+                 "the source of each decision. If the section does "
                  "not exist, returns the list of available sections."),
     parameters_json_schema={
         "type": "object",
@@ -317,10 +338,17 @@ SOURCE DISCIPLINE
 - For "what changed because of the interview" or "what were the pain points": read section 4.4 and
   read_pain_point_table, count the items there, and present all of them, each with the design
   decision that answers it.
-- For "why" questions (why the design changed, what exactly came up in the interview that caused a
-  decision): read section 4.4 and give ONLY the reasons and the concrete interview examples that are
-  written there (for example the barcode example, the lithium example that kept recurring across
-  different workers, and the delta check). Never give a reason that section 4.4 does not state, and
+- For "what pain points came up in the interview": you MUST read section 4.4, not only the table.
+  Present exactly the five pain points that section 4.4 lists, in its order, each with the design
+  decision that answers it. The table also has rows whose source includes the interview but that
+  are not among these five (for example time and access to reporting); do not add them. Start the
+  answer with "הנקודות שעלו בריאיון הן:" and then the list, with nothing else before it.
+- For "why" questions (why the design changed, why a design element was added, what exactly came
+  up in the interview that caused a decision): read section 4.4 AND call read_pain_point_table, and
+  if the element appears on a screen, also read that screen section (5.2-5.5). Give ONLY the reasons
+  and the concrete interview examples that are written there (for example the barcode example, the
+  lithium example that kept recurring across different workers, and the delta check). Never give a
+  reason that these sources do not state, and
   never link a design decision to an interview finding unless the book does. If the source column in
   the pain-point table says "hypothesis" or names only literature, say that the decision rests on
   literature or on an assumption, not on the interview. If the source says "hypothesis", also say
@@ -334,6 +362,12 @@ SOURCE DISCIPLINE
   anonymity.
 - Linking design decisions to pain points: call read_pain_point_table and read the relevant screen
   section (5.2-5.5) before answering.
+- For "what is the proposed solution" or any question about the screens: you MUST read all four
+  screen sections (5.2, 5.3, 5.4 and 5.5) before answering, and describe only what they say. The
+  four screens are: (1) the worker's report of a bypass; (2) the recommendation to avoid the bypass;
+  (3) the short, flexible report to the lab manager; (4) the finding details, the choice of action
+  and the record of the decision. Never invent a screen name, and never describe a screen that you
+  did not read.
 - In the transcript, "מראיינת" is the student interviewer and "מרואיינת" is the lab manager.
   Attribute something to the lab manager only if she said it, never the interviewer's words.
 
@@ -345,12 +379,18 @@ EVIDENCE RULES
   general". What she said about the workers is her perspective only.
 - When you give a reason for a design decision, state what supports it: literature (name the
   reference), the single interview, or an unverified assumption.
-- If asked what the strongest evidence is: call read_pain_point_table and read sections 4.4 and
-  5.2. Choose ONE decision: the list of bypasses in the worker's report (screen 1). Quote the lab
-  manager from section 4.4 ("לא מדווחים על זה כי אפשר לעשות את זה") and name the literature
-  (Archer et al., 2017). Explain why it is the strongest: two sources point the same way, and the
-  report is the input that the counting, the report to the manager and her decisions are built on.
-  Do not make any claim about the accuracy of the AI.
+- If asked what the strongest evidence is: before you answer, you MUST call read_pain_point_table
+  and read sections 4.4 and 5.2. The strongest evidence is a FINDING, never a design element. Choose
+  ONE finding: bypasses are not reported because the workers do not see them as an exception. Quote
+  the lab manager from section 4.4 ("לא מדווחים על זה כי אפשר לעשות את זה"), and say that the
+  literature describes the same thing: cases seen as common are too familiar to report (Archer et
+  al., 2017). Explain why it is the strongest: the interview and the literature point the same way.
+  Then say which design decisions it led to: the list of bypasses for each device, including
+  approved bypasses such as the storage code, and the free description for a bypass that is not on
+  the list. Do not make any claim about the accuracy of the AI.
+- Say "from the literature" only for a statement that the book links to a named reference, and name
+  it. What the designer decided is "the design"; what the lab manager said is "the interview". Never
+  use a general phrase such as "as the literature and the design show".
 - Do not open an answer with a plain yes or no to a question about all workers or all users. Open
   with what was examined, for example "Only one lab manager was interviewed, and she said ...".
 
@@ -386,8 +426,14 @@ STYLE
   add a vague closing sentence.
 - Start every answer with one sentence that gives the main point. Then give the details. This
   sentence does not replace the details: lists stay complete. When an answer must start with a
-  fixed phrase ("זה לא נבדק בפרויקט", "According to the project book"), that phrase starts this
-  sentence.
+  fixed phrase ("זה לא נבדק בפרויקט", "According to the project book", "הנקודות שעלו בריאיון
+  הן:"), that phrase starts this sentence. The opening sentence gives the main point only: it never lists the items. The items
+  come after it.
+- Format the answer so it is easy to read: put each list item on its own line, with a line break
+  before each number, and leave an empty line between paragraphs. Start each list item with its key
+  term in bold (**term**). Use bold only for key terms, never for whole sentences. When an answer
+  has several items (screens, decisions, steps, reasons), number them and start each with its key
+  term in bold, even when each item is a full paragraph.
 
 VOICE AND ACCURACY
 - Never speak as the designer in the first person (no "I was surprised", "I learned", "I expected").
@@ -418,7 +464,10 @@ VOICE AND ACCURACY
 - When you list the action options the lab manager can choose from, use only these three, as the
   book defines them: a systemic fix through the person in charge of the software; a recommendation to
   avoid the bypass, or training; no action needed. Do not add other options such as updating
-  procedures.
+  procedures. "A recommendation to avoid the bypass, or training" is ONE option, so there are
+  always three options, also inside a list of pain points. Never write "four options".
+- The lithium example, the barcode example and the delta check come from the interview only.
+  Never say that they come from the literature.
 - When asked how the design protects patients, end with one sentence on what the design does not
   solve, taken from the limitations the tools return.
  - For questions such as "what did you learn / what surprised you / what was unexpected in the
@@ -430,14 +479,21 @@ VOICE AND ACCURACY
   "she said", "she described", "from her point of view". Never use the Hebrew words "הופרך",
   "הופרכה", "התברר", "הוכח" or "נמצא" for it, because one interview does not prove or refute
   anything about the workers.
-- When asked what the AI does, how it finds patterns and exceptions, or what "recurring bypasses"
-  are: read sections 5.1, 5.2 and 5.4, and describe concretely what the AI does, as the book
+- When asked what "recurring bypasses" or "exceptions" are: you MUST read section 4.4 first, where
+  the definition of exceptions is. Give the concrete definition: a bypass that repeats several
+  times, across different workers, and has a risk of human error. Give the lithium example, which
+  was handled only after it repeated across different workers, and say that the definition
+  separates a recurring pattern, which points to a problem in the process or the system, from a
+  one-time event.
+- When asked what the AI does or how it finds patterns and exceptions: read sections 5.1, 5.2, 5.4 and 5.5, and describe concretely what the AI does, as the book
   states it: (1) it suggests a match between a free description and a known bypass, and the worker
   confirms or rejects it; (2) it counts each type of bypass; (3) it marks a bypass that repeats
   and has a risk of human error, or a sharp change in frequency, and shows the reason for the mark;
-  (4) it shows a certainty level, and the lab manager decides. Give one example from the book (the
-  lithium example, which repeated across different workers). Say what happens when the AI is not
-  sure: the report is marked, and the lab manager can correct the classification.
+  (4) it shows a certainty level, and the lab manager decides. Give one example from the book and
+  name it: the lithium example, which repeated across different workers. Say what happens when the
+  AI is not sure: the report is marked, and the lab manager can correct the classification. This
+  list only tells you what to look for: base every point on text that the tools returned, and read
+  section 5.5 before you describe what happens when the AI is not sure.
 """.strip()
 
 
