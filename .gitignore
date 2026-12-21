@@ -33,3 +33,6 @@ ex3/FoodHub/bin/
 ex3/outbox/
 ex3/qr/
 ex3/assets/
+
+# Gemini API key for the presenting agent (never commit)
+agent/api_key.txt
